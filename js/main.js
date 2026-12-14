@@ -151,10 +151,9 @@ tiktok:'<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d=
 function avatar(el,m){el.textContent="";if(okPic(m.pic)){const i=new Image();i.decoding="async";i.src=m.pic;i.alt="";el.appendChild(i);}else el.textContent="?";}
 const hasSoc=m=>!!(m.social&&/^[\w.]{1,30}$/.test(m.social.user||"")&&base[m.social.platform]);
 const COL=new Intl.Collator(undefined,{sensitivity:"base"}),sorted=()=>MEMBERS.slice().sort((a,b)=>(hasSoc(b)-hasSoc(a))||COL.compare(cap(a.name),cap(b.name)));
-const matching=(all,q)=>q?all.filter(m=>[m.name,m.username,m.country,m.game,...(Array.isArray(m.interests)?m.interests:[])].join(" ").toLowerCase().includes(q)):all;
 function renderCrew(){
   const q=$("#crewQ").value.trim().toLowerCase(),g=$("#crewGrid");g.textContent="";CIO.disconnect();const fr=document.createDocumentFragment();
-  const all=sorted(),ls=matching(all,q);
+  const all=sorted(),ls=q?all.filter(m=>[m.name,m.username,m.country,m.game,...(Array.isArray(m.interests)?m.interests:[])].join(" ").toLowerCase().includes(q)):all;
   $("#crewEmpty").hidden=all.length>0;$("#crewNone").hidden=!(all.length&&!ls.length);
   ls.forEach(m=>{const b=document.createElement("button");b.type="button";b.className="mem glass";
     const a=document.createElement("span"),n=document.createElement("b"),s=document.createElement("span");
@@ -286,7 +285,7 @@ function paper(c,r,off,wash){
   return[x,W,H];
 }
 let painted="",paintTok=0;
-const flip=()=>requestAnimationFrame(()=>{$(".book").classList.remove("pre");});   // tampil setelah canvas siap, tanpa animasi
+const flip=()=>requestAnimationFrame(()=>$(".book").classList.remove("pre"));   // tampil setelah canvas siap, tanpa animasi
    // jangan cat ulang kertas kalau kartu yang sama dibuka lagi
 function paintBook(m){
   const key=[m.id,m.createdAt,m.username,m.name,m.game].join("|");if(painted===key){flip();return;}painted=key;IC=0;
@@ -342,9 +341,8 @@ function fitSig(){
 }
 // topeng teks data passport: pola pudar halus berbeda tiap member (stabil untuk member yang sama)
 const pmask=sd=>'url("data:image/svg+xml,'+encodeURIComponent("<svg xmlns='http://www.w3.org/2000/svg' width='220' height='220'><filter id='a' color-interpolation-filters='sRGB'><feTurbulence type='fractalNoise' baseFrequency='1.5' numOctaves='2' seed='8' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 -5 3.84' result='s'/><feTurbulence type='fractalNoise' baseFrequency='.035' numOctaves='2' seed='3' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 -2.6 2.5' result='f'/><feComposite in='s' in2='f' operator='in' result='h'/><feTurbulence type='fractalNoise' baseFrequency='.028 .045' numOctaves='3' seed='"+sd+"' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 -3.2 2.504'/><feColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 .5 .5' result='p'/><feComposite in='h' in2='p' operator='in'/></filter><rect width='100%' height='100%' filter='url(#a)'/></svg>")+'")';
-function openM(m,step){
-  const tok=++paintTok,bk=$(".book");CUR=m;bk.classList.add("pre");bk.style.setProperty("--pm",pmask(1+((rng(String(m.id||m.username||m.name||"x")+"~pudar")()*899)|0)));if(!step)lastFocus=document.activeElement;
-  updatePos(m);
+function openM(m){
+  const tok=++paintTok,bk=$(".book");bk.classList.add("pre");bk.style.setProperty("--pm",pmask(1+((rng(String(m.id||m.username||m.name||"x")+"~pudar")()*899)|0)));lastFocus=document.activeElement;
   avatar($("#mAv"),m);{const f=$("#mAv img");if(f){const g=f.cloneNode();g.className="glow";f.after(g);}}$("#mNo").textContent=memNo(m);
   const R=$("#mRows");R.textContent="";
   const add=(l,v,w)=>{const d=document.createElement("div"),i=document.createElement("i"),b=document.createElement("b");if(w)d.className="w";b.className="v";i.textContent=l;b.textContent=v||"—";d.append(i,b);R.appendChild(d);};
@@ -357,34 +355,103 @@ function openM(m,step){
   if(hasSoc(m)){const sc=m.social,a=document.createElement("a");a.href=sc.platform==="instagram"?"https://www.instagram.com/"+sc.user:"https://www.tiktok.com/@"+sc.user;
     a.target="_blank";a.rel="noopener noreferrer";a.setAttribute("aria-label",sc.platform==="instagram"?"Instagram":"TikTok");
     a.innerHTML=SVG[sc.platform];a.appendChild(document.createTextNode("@"+sc.user));so.appendChild(a);}
-  
+  const cb=document.createElement("button");cb.type="button";cb.className="ghost";cb.textContent="Save member card";cb.onclick=()=>showCard(m);so.appendChild(cb);
   if(m.id&&m.id===MYID){const eb=document.createElement("button");eb.type="button";eb.className="ghost";eb.textContent="Edit my card";eb.onclick=()=>startEdit(m);so.appendChild(eb);}
-  openOv($("#ov"));if(!step)$("#dlg").scrollTop=0;Promise.all([document.fonts.load('700 20px "Space Mono"'),document.fonts.load('400 20px "Space Mono"'),document.fonts.load("700 20px Caveat"),document.fonts.load("20px Thesignature"),paperReady].map(p=>p.catch(()=>0))).then(()=>{if(tok===paintTok&&isOn($("#ov"))){fitSig();paintBook(m);}});if(!step)$("#dlg").focus({preventScroll:true});
+  openOv($("#ov"));$("#dlg").scrollTop=0;Promise.all([document.fonts.load('700 20px "Space Mono"'),document.fonts.load('400 20px "Space Mono"'),document.fonts.load("700 20px Caveat"),document.fonts.load("20px Thesignature"),paperReady].map(p=>p.catch(()=>0))).then(()=>{if(tok===paintTok&&isOn($("#ov"))){fitSig();paintBook(m);}});$("#dlg").focus({preventScroll:true});
 }
-// ---- previous / next ----
-let CUR=null;
-function navList(m){   // urutan sama dengan daftar crew (ikut hasil pencarian)
-  const all=sorted();let L=matching(all,$("#crewQ").value.trim().toLowerCase());
-  if(!L.some(x=>x.id===m.id))L=all;
-  return L.some(x=>x.id===m.id)?L:[m];}
-function updatePos(m){const L=navList(m);$("#pNav").hidden=L.length<2;$("#pPos").textContent=(L.findIndex(x=>x.id===m.id)+1)+" / "+L.length;}
-function stepM(d){if(!CUR)return;const L=navList(CUR);if(L.length<2)return;
-  openM(L[(L.findIndex(x=>x.id===CUR.id)+d+L.length)%L.length],true);}
-$("#pPrev").onclick=()=>stepM(-1);$("#pNext").onclick=()=>stepM(1);
-let swX=null,swY=0;   // geser kartu di HP
-$(".book").addEventListener("touchstart",e=>{swX=e.touches.length===1?e.touches[0].clientX:null;swY=e.touches[0].clientY;},{passive:true});
-$(".book").addEventListener("touchend",e=>{if(swX===null)return;const t=e.changedTouches[0],dx=t.clientX-swX,dy=t.clientY-swY;swX=null;
-  if(Math.abs(dx)>60&&Math.abs(dx)>Math.abs(dy)*1.5)stepM(dx<0?1:-1);},{passive:true});
-
 function closeM(){closeOv($("#ov"));if(lastFocus&&lastFocus.focus)lastFocus.focus();}
 $("#mx").onclick=closeM;
 $("#ov").addEventListener("pointerdown",e=>{if(e.target.id==="ov")closeM();});
-document.addEventListener("keydown",e=>{if(!isOn($("#ov"))||isOn($("#aov")))return;
-  if(e.key==="Escape")closeM();else if(e.key==="ArrowLeft")stepM(-1);else if(e.key==="ArrowRight")stepM(1);else if(e.key==="Tab")trap(e,$("#dlg"),"button,a");});
+document.addEventListener("keydown",e=>{if(!isOn($("#ov"))||isOn($("#cov"))||isOn($("#aov")))return;
+  if(e.key==="Escape")closeM();else if(e.key==="Tab")trap(e,$("#dlg"),"button,a");});
 
-let PAPERIMG=null;   // tekstur kertas paspor
-const paperReady=new Promise((r,j)=>{const i=new Image();i.onload=()=>r(i);i.onerror=j;i.src=PAPER;}).then(i=>{PAPERIMG=i;}).catch(()=>{});
-
+// ---- member card image (1080x1920) ----
+let CARD=null,CARDM=null,lastF2=null,cardTok=0;
+const loadImg=s=>new Promise((r,j)=>{const i=new Image();i.onload=()=>r(i);i.onerror=j;i.src=s;});
+const stampP=loadImg(STAMP).catch(()=>null);let PAPERIMG=null;const paperReady=loadImg(PAPER).then(i=>{PAPERIMG=i;}).catch(()=>{});
+function rr(x,a,b,w,h,r){x.beginPath();if(x.roundRect)x.roundRect(a,b,w,h,r);else{x.moveTo(a+r,b);x.arcTo(a+w,b,a+w,b+h,r);x.arcTo(a+w,b+h,a,b+h,r);x.arcTo(a,b+h,a,b,r);x.arcTo(a,b,a+w,b,r);x.closePath();}}
+function wrapT(x,t,maxW,maxL){
+  const L=[];let c="";
+  const put=k=>{ // break words wider than the box
+    while(x.measureText(k).width>maxW&&k.length>1){let n=k.length;while(n>1&&x.measureText(k.slice(0,n)).width>maxW)n--;if(c){L.push(c);c="";}L.push(k.slice(0,n));k=k.slice(n);}
+    const n=c?c+" "+k:k;if(c&&x.measureText(n).width>maxW){L.push(c);c=k;}else c=n;};
+  t.split(/\s+/).filter(Boolean).forEach(put);if(c)L.push(c);
+  if(L.length>maxL){L.length=maxL;let l=L[maxL-1];while(l.length>1&&x.measureText(l+"…").width>maxW)l=l.slice(0,-1);L[maxL-1]=l+"…";}
+  return L;}
+function icon(x,p,a,b,s){x.save();x.translate(a,b);x.scale(s/24,s/24);x.fillStyle=x.strokeStyle="#f1f2f3";x.lineWidth=2;
+  if(p==="tiktok")x.fill(new Path2D("M19.59 6.69a4.83 4.83 0 0 1-3.77-4.25V2h-3.45v13.67a2.89 2.89 0 0 1-5.2 1.74 2.89 2.89 0 0 1 2.31-4.64 2.93 2.93 0 0 1 .88.13V9.4a6.84 6.84 0 0 0-1-.05A6.33 6.33 0 0 0 5 20.1a6.34 6.34 0 0 0 10.86-4.43v-7a8.16 8.16 0 0 0 4.77 1.52v-3.4a4.85 4.85 0 0 1-1.04-.1z"));
+  else{rr(x,3,3,18,18,5);x.stroke();x.beginPath();x.arc(12,12,4,0,7);x.stroke();x.beginPath();x.arc(17.5,6.5,1,0,7);x.fill();}
+  x.restore();}
+function idPhoto(im,w,h){
+  const c=document.createElement("canvas");c.width=w;c.height=h;const g=c.getContext("2d",{willReadFrequently:true});
+  const s=Math.max(w/im.width,h/im.height),dw=im.width*s,dh=im.height*s;
+  if("filter" in g){g.filter="contrast(1.12)";g.drawImage(im,(w-dw)/2,0,dw,dh);g.filter="none";}
+  else{const t=document.createElement("canvas");t.width=Math.round(w*.75);t.height=Math.round(h*.75);t.getContext("2d").drawImage(im,(w-dw)/2*.75,0,dw*.75,dh*.75);g.imageSmoothingQuality="high";g.drawImage(t,0,0,w,h);}
+  const d=g.getImageData(0,0,w,h),a=d.data,cl=v=>v<0?0:v>255?255:v;
+  for(let i=0;i<a.length;i+=4){const l=.299*a[i]+.587*a[i+1]+.114*a[i+2],n=(Math.random()-.5)*58;
+    let R=l+(a[i]-l)*.5,G=l+(a[i+1]-l)*.5,B=l+(a[i+2]-l)*.5;const k=l/140;R=R*.62+138*k*.38;G=G*.62+161*k*.38;B=B*.62+184*k*.38;a[i]=cl(R+n);a[i+1]=cl(G+n);a[i+2]=cl(B+n);}
+  g.putImageData(d,0,0);return c;}
+async function makeCard(m){
+  try{await Promise.all([document.fonts.load('900 60px Archivo'),document.fonts.load('400 30px "Space Mono"'),document.fonts.load('700 30px "Space Mono"'),document.fonts.load('500 36px Inter')]);}catch(_){}
+  const W=1080,H=1920,c=document.createElement("canvas");c.width=W;c.height=H;const x=c.getContext("2d"),LS=("letterSpacing" in x);
+  const ink="#f1f2f3",mut="#9aa0a5",MONO='"Space Mono","Courier New",monospace',SANS='Inter,Arial,sans-serif',DISP='Archivo,"Arial Black",Arial,sans-serif';
+  await paperReady;const bg=PAPERIMG,st=await stampP;
+  const cover=(im,a,b,w,h,al)=>{const s=Math.max(w/im.width,h/im.height),dw=im.width*s,dh=im.height*s;x.save();x.globalAlpha=al;x.drawImage(im,a+(w-dw)/2,b+(h-dh)/2,dw,dh);x.restore();};
+  let g=x.createLinearGradient(0,0,W,H);[[0,"#050506"],[.3,"#1b1d1f"],[.75,"#44474a"],[1,"#141516"]].forEach(a=>g.addColorStop(a[0],a[1]));x.fillStyle=g;x.fillRect(0,0,W,H);
+  if(bg)cover(bg,0,0,W,H,.07);
+  const PX=40,PY=300,PW=1000,PH=1310;
+  x.save();x.shadowColor="rgba(0,0,0,.7)";x.shadowBlur=70;x.shadowOffsetY=26;rr(x,PX,PY,PW,PH,44);
+  g=x.createLinearGradient(PX,PY,PX+PW,PY+PH);g.addColorStop(0,"#27292c");g.addColorStop(.55,"#1a1c1e");g.addColorStop(1,"#101113");x.fillStyle=g;x.fill();x.restore();
+  x.save();rr(x,PX,PY,PW,PH,44);x.clip();if(bg)cover(bg,PX,PY,PW,PH,.07);
+  g=x.createLinearGradient(0,PY,0,PY+170);g.addColorStop(0,"rgba(255,255,255,.1)");g.addColorStop(1,"rgba(255,255,255,0)");x.fillStyle=g;x.fillRect(PX,PY,PW,170);x.restore();
+  x.textBaseline="alphabetic";x.textAlign="left";x.fillStyle=ink;x.font="900 40px "+DISP;if(LS)x.letterSpacing="-1px";
+  x.fillText("SNPDRNK VIRTUAL",84,372);x.fillText("COLLECTIVE®",84,416);
+  x.font="400 22px "+MONO;x.fillStyle=mut;if(LS)x.letterSpacing="4px";x.fillText("CERTIFIED CREW",84,458);if(LS)x.letterSpacing="0px";
+  x.textAlign="right";x.font="italic 400 22px "+SANS;x.fillText("Member No.",996,350);x.font="700 34px "+MONO;x.fillStyle=ink;x.fillText(memNo(m),996,392);
+  const ph={x:84,y:500,w:340,h:453};
+  x.save();rr(x,ph.x,ph.y,ph.w,ph.h,14);x.clip();g=x.createRadialGradient(ph.x+110,ph.y+120,10,ph.x+ph.w/2,ph.y+ph.h/2,ph.h*.7);g.addColorStop(0,"#c4c6c8");g.addColorStop(1,"#4d5053");x.fillStyle=g;x.fillRect(ph.x,ph.y,ph.w,ph.h);
+  if(okPic(m.pic)){try{const im=await loadImg(m.pic);x.drawImage(idPhoto(im,ph.w,ph.h),ph.x,ph.y);}catch(_){}}
+  x.restore();
+  const game=m.game||"",FX=500,FW=996-FX;let y=528;x.textAlign="left";
+  [["Name",cap(m.name)],["Username ["+(game.toUpperCase()||"GAME")+"]",m.username],["Game",game],["Nationality",m.country],
+   ["Interest",(Array.isArray(m.interests)?m.interests:[]).join(" / ")],["Date of issue",issue(m.createdAt)]].forEach(r=>{
+    x.fillStyle=mut;x.font="italic 400 22px "+SANS;x.fillText(r[0],FX,y);
+    const t=String(r[1]||"—").toUpperCase();let fs=32,L;
+    for(;;){x.font="400 "+fs+"px "+MONO;L=wrapT(x,t,FW,2);if(L.every(s=>x.measureText(s).width<=FW)&&!(L.length>1&&L[1].endsWith("…")&&fs>18)||fs<=18)break;fs-=2;}
+    x.fillStyle=ink;L.forEach((s,i)=>x.fillText(s,FX,y+38+i*38));y+=38+L.length*38+22;});
+  if(st){x.save();x.globalAlpha=.9;x.translate(404,935);x.rotate(-14*Math.PI/180);const sw=210;x.drawImage(st,-sw/2,-sw/2,sw,sw*st.height/st.width);x.restore();}
+  x.textAlign="right";x.fillStyle=mut;x.font="italic 400 22px "+SANS;x.fillText("Quote",996,1130);
+  x.fillStyle=ink;x.font="500 34px "+SANS;wrapT(x,m.quote?"“"+m.quote+"”":"—",660,5).forEach((l,i)=>x.fillText(l,996,1176+i*46));
+  if(hasSoc(m)){x.textAlign="left";x.font="400 30px "+MONO;const h="@"+m.social.user;icon(x,m.social.platform,84,1400,44);x.fillStyle=ink;x.fillText(h.length>26?h.slice(0,25)+"…":h,144,1434);}
+  x.save();x.fillStyle="rgba(255,255,255,.07)";rr(x,60,1480,960,104,18);x.fill();x.restore();
+  const z=mrz(m);let zs=38;x.textAlign="left";x.font="400 "+zs+"px "+MONO;while(x.measureText(z).width>912&&zs>16){zs--;x.font="400 "+zs+"px "+MONO;}
+  x.fillStyle="#c9ccce";x.fillText(z,84,1546);
+  const blob=await new Promise(r=>c.toBlob(r,"image/png"));if(!blob)throw Error("png");const url=URL.createObjectURL(blob);   // encode PNG sekali saja
+  return{url,blob,file:"snpdrnk-crew-"+((cap(m.name)||"member").toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"")||"member")+".png"};
+}
+async function showCard(m){
+  const tok=++cardTok;lastF2=document.activeElement;CARDM=m;$("#cEdit").hidden=!(m.id&&m.id===MYID);$("#cMsg").textContent="Building your card…";$("#cimg").removeAttribute("src");if(CARD)URL.revokeObjectURL(CARD.url);CARD=null;
+  openOv($("#cov"));$("#cdlg").focus();
+  try{const r=await makeCard(m);if(tok!==cardTok){URL.revokeObjectURL(r.url);return;}CARD=r;$("#cimg").src=r.url;$("#cMsg").textContent="";}
+  catch(e){if(tok===cardTok)$("#cMsg").textContent="Couldn’t build the card. Please try again.";}
+}
+function closeC(){cardTok++;closeOv($("#cov"));if(lastF2&&lastF2.focus)lastF2.focus();}
+$("#cx").onclick=closeC;
+$("#cCrew").onclick=()=>{closeC();if(isOn($("#ov")))closeM();if(!$("#crew").hidden)$("#crew").scrollIntoView({behavior:"smooth",block:"start"});};
+$("#cov").addEventListener("pointerdown",e=>{if(e.target.id==="cov")closeC();});
+document.addEventListener("keydown",e=>{if(!isOn($("#cov")))return;
+  if(e.key==="Escape")closeC();else if(e.key==="Tab")trap(e,$("#cdlg"),"button");});
+// Save: share sheet on phones (Instagram Story / Save Image), normal download on desktop
+$("#cSave").onclick=async()=>{
+  const msg=$("#cMsg");if(!CARD){msg.textContent="Card isn’t ready yet.";return;}msg.textContent="";
+  const f=new File([CARD.blob],CARD.file,{type:"image/png"});
+  if(matchMedia("(pointer:coarse)").matches&&navigator.canShare&&navigator.canShare({files:[f]})){
+    try{await navigator.share({files:[f],title:"SNPDRNK member card"});return;}catch(e){if(e&&e.name==="AbortError")return;}}
+  try{const u=URL.createObjectURL(CARD.blob),a=document.createElement("a");a.href=u;a.download=CARD.file;a.style.display="none";document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),10000);
+    msg.textContent="Saved. Open Instagram → Story → pick the image from your gallery.";}
+  catch(e){msg.textContent="Couldn’t save automatically. Press and hold the image to save it.";}
+};
+$("#getCard").onclick=()=>{if(LAST)showCard(LAST);};
 $("#viewCard").onclick=()=>{if(LAST)openM(LAST);};
 
 // ---- backend (Supabase) ----
@@ -460,7 +527,7 @@ async function finish(data){
     MYID=m.id;ME=m;LAST=m;EDIT=null;KEEP=null;
     $("#submit").firstChild.textContent="Submit ";$("#cancelEdit").hidden=true;
     $("#crew").hidden=false;renderCrew();updateNav();if(sb){startRealtime();loadCrew();}
-    fillHolder(m);$("#join").classList.add("sent");$("#join").scrollIntoView({behavior:"smooth",block:"start"});
+    fillHolder(m);$("#join").classList.add("sent");showCard(m);
   }catch(e){
     msg.textContent=e&&e.message==="img"?"We couldn’t process your image. Try another file.":"We couldn’t save your card"+(e&&e.message?" ("+e.message+")":"")+". Please try again.";
   }
@@ -468,14 +535,14 @@ async function finish(data){
 }
 function startEdit(m){
   m=(m&&ME&&m.id===ME.id?ME:m)||ME||LAST;if(!m)return;
-  if(isOn($("#ov")))closeM();
+  if(isOn($("#cov")))closeC();if(isOn($("#ov")))closeM();
   fillForm(m);EDIT=m;KEEP=m.pic;$("#join").classList.remove("sent");openForm(false);
   const pv=$("#prev");pv.textContent="";if(okPic(m.pic)){const i=new Image();i.src=m.pic;i.alt="Current profile picture";pv.appendChild(i);}else pv.textContent="No image";
   $("#submit").firstChild.textContent="Save changes ";$("#cancelEdit").hidden=false;
   $("#join").scrollIntoView({behavior:"smooth",block:"start"});
 }
 $("#cancelEdit").onclick=()=>{EDIT=null;KEEP=null;resetForm();$("#submit").firstChild.textContent="Submit ";$("#cancelEdit").hidden=true;if(ME||LAST)$("#join").classList.add("sent");};
-$("#editMe").onclick=()=>startEdit();
+$("#editMe").onclick=()=>startEdit();$("#cEdit").onclick=()=>startEdit(CARDM);
 
 // ---- sign in / sign up ----
 let aTab="in",lastFA=null;
@@ -504,10 +571,10 @@ function renderAuth(tab){
   if(AUTH){
     B.appendChild(acct());const acts=mk("div","acts");
     if(ME){B.appendChild(mk("p",null,cap(ME.name)+" · "+memNo(ME)));
-      acts.append(btnEl("My card","btn",()=>{closeAuth();setTimeout(()=>openM(ME),220);}),btnEl("Edit my card","ghost",()=>{closeAuth();startEdit(ME);}),btnEl("Sign out","ghost",signOut));}
+      acts.append(btnEl("My card","btn",()=>{closeAuth();setTimeout(()=>openM(ME),220);}),btnEl("Edit my card","ghost",()=>{closeAuth();startEdit(ME);}),btnEl("Story card","ghost",()=>{closeAuth();showCard(ME);}),btnEl("Sign out","ghost",signOut));}
     else{B.appendChild(mk("p",null,"No member card on this account yet."));acts.append(btnEl("Create my card","btn",goForm),btnEl("Sign out","ghost",signOut));}
     B.appendChild(acts);return;}
-  B.appendChild(mk("p",null,tab==="in"?"Sign in to open your card or edit it.":"Membership is linked to your account, so you can come back and edit your card any time."));
+  B.appendChild(mk("p",null,tab==="in"?"Sign in to open your card, edit it or save your story card.":"Membership is linked to your account, so you can come back and edit your card any time."));
   const em=mk("p","msg");em.setAttribute("role","alert");
   const g=mk("button","btn gbtn");g.type="button";g.append(document.createTextNode("Continue with Google "),mk("i",null,"G"));
   g.onclick=async()=>{em.textContent="";g.disabled=true;stashDraft();
@@ -552,116 +619,3 @@ addEventListener("click",e=>{const a=e.target.closest("a[href]");
   e.preventDefault();document.documentElement.classList.add("leaving");clearTimeout(leaveT);leaveT=setTimeout(()=>location.href=a.href,700);});
 addEventListener("pageshow",e=>{if(e.persisted)document.documentElement.classList.remove("leaving");});
 
-
-// ===== SAVE CARD: 2 jenis (passport & kartu story) -> PNG =====
-const IMG=src=>new Promise(r=>{const i=new Image();i.onload=()=>r(i);i.onerror=()=>r(null);i.src=src;});
-const nap=()=>new Promise(r=>setTimeout(r,0));
-function dlCanvas(c,name){return new Promise(res=>c.toBlob(b=>{if(!b){res(false);return;}const u=URL.createObjectURL(b),a=document.createElement("a");a.href=u;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),4000);res(true);},"image/png"));}
-const fname=(m,k)=>"snpdrnk-"+k+"-"+(mz(m.username||m.name||"member").toLowerCase().replace(/</g,"-")||"member")+".png";
-function fx(g,v){try{g.filter=v;}catch(_){}}
-function recolor(im,w,h,col,al){const c=document.createElement("canvas");c.width=w;c.height=h;const g=c.getContext("2d");g.drawImage(im,0,0,w,h);g.globalCompositeOperation="source-in";g.fillStyle=col;g.fillRect(0,0,w,h);g.globalAlpha=al;return c;}
-function cover(g,im,x,y,w,h,top){const k=Math.max(w/im.width,h/im.height),dw=im.width*k,dh=im.height*k;g.drawImage(im,x+(w-dw)/2,top?y:y+(h-dh)/2,dw,dh);}
-
-// --- gambar teks DOM apa adanya (per huruf, posisi persis seperti di layar) ---
-function domText(g,el,box,s,mul){
-  const cs=getComputedStyle(el),tf=cs.transform,old=el.style.transform;
-  let M=null,ox=0,oy=0;
-  if(tf&&tf!=="none"){M=new DOMMatrix(tf);el.style.transform="none";}
-  const er=el.getBoundingClientRect(),tw=document.createTreeWalker(el,NodeFilter.SHOW_TEXT),rg=document.createRange();
-  if(M){const o=cs.transformOrigin.split(" ").map(parseFloat);ox=er.left-box.left+(o[0]||0);oy=er.top-box.top+(o[1]||0);}
-  const up=cs.textTransform==="uppercase",px=parseFloat(cs.fontSize);
-  g.save();g.scale(s,s);
-  if(M){g.translate(ox,oy);g.transform(M.a,M.b,M.c,M.d,M.e,M.f);g.translate(-ox,-oy);}
-  g.font=cs.fontStyle+" "+cs.fontWeight+" "+px+"px "+cs.fontFamily;g.fillStyle=cs.color;g.textBaseline="alphabetic";
-  g.globalAlpha=parseFloat(cs.opacity)*(mul?mul:1);
-  const asc=g.measureText("Mg").fontBoundingBoxAscent||px*.9;
-  let n;while((n=tw.nextNode())){const t=n.nodeValue;for(let i=0;i<t.length;i++){if(/\s/.test(t[i]))continue;rg.setStart(n,i);rg.setEnd(n,i+1);const r=rg.getBoundingClientRect();
-    if(!r.width||r.bottom>er.bottom+2||r.right>er.right+4)continue;   // teks terpotong (line-clamp)
-    g.fillText(up?t[i].toUpperCase():t[i],r.left-box.left,r.top-box.top+asc);}}
-  g.restore();if(M)el.style.transform=old;
-}
-
-// --- 1) PASSPORT: dua halaman (visa + data) ditumpuk, pakai canvas kertas yang sudah ada ---
-async function savePassport(m){
-  const bk=$(".book");if(!bk)return false;if(painted!==[m.id,m.createdAt,m.username,m.name,m.game].join("|"))return false;
-  const bw=bk.getBoundingClientRect().width,OW=1400,s=OW/bw,pages=[$("#vp"),$("#dp")];
-  const H=Math.round(pages.reduce((a,p)=>a+p.getBoundingClientRect().height,0)*s),out=document.createElement("canvas");out.width=OW;out.height=H;
-  const g=out.getContext("2d");let y=0;
-  const stamp=await IMG(STAMP);
-  for(const [i,pg] of pages.entries()){
-    const pr=pg.getBoundingClientRect(),ph=Math.round(pr.height*s),c=document.createElement("canvas");c.width=OW;c.height=ph;const p=c.getContext("2d");
-    p.fillStyle="#dde3e4";p.fillRect(0,0,OW,ph);
-    p.drawImage(pg.querySelector(".bg"),0,0,OW,ph);
-    const sel=i?".dh .brand,.meta i,.meta b,.pf i,.pf b,.sig,.mrz":".hq p";
-    pg.querySelectorAll(sel).forEach(el=>{p.globalCompositeOperation="multiply";fx(p,i&&!el.matches(".sig")?"blur("+(.4*s*.5)+"px)":"none");domText(p,el,pr,s,i&&!el.matches(".sig,.brand")?.9:1);});
-    fx(p,"none");p.globalCompositeOperation="source-over";
-    if(i){ // foto
-      const pc=pg.querySelector(".pic"),im=pc.querySelector("img:not(.glow)"),r=pc.getBoundingClientRect(),x=(r.left-pr.left)*s,yy=(r.top-pr.top)*s,w=r.width*s,h=r.height*s,rad=.006*bw*s;
-      p.save();p.fillStyle="#c9d0d4";p.fillRect(x,yy,w,h);if(im){p.beginPath();p.roundRect?p.roundRect(x,yy,w,h,rad):p.rect(x,yy,w,h);p.clip();fx(p,"saturate(.42) contrast(.96) brightness(1.06) sepia(.08)");cover(p,im,x,yy,w,h,true);fx(p,"none");}p.restore();
-      p.strokeStyle="rgba(225,232,236,.8)";p.lineWidth=.005*bw*s;p.strokeRect(x-.0025*bw*s,yy-.0025*bw*s,w+.005*bw*s,h+.005*bw*s);
-    }else if(stamp){ // stempel iblis merah di halaman visa
-      const st=pg.querySelector(".stampimg"),r=st.getBoundingClientRect(),w=.112*bw*s,h=w*stamp.height/stamp.width,cx=(r.left+r.width/2-pr.left)*s,cy=(r.top+r.height/2-pr.top)*s;
-      p.save();p.translate(cx,cy);p.rotate(9*Math.PI/180);p.globalCompositeOperation="multiply";p.globalAlpha=.6;p.drawImage(recolor(stamp,Math.round(w),Math.round(h),"rgb(176,48,42)",1),-w/2,-h/2);p.restore();
-    }
-    p.drawImage(pg.querySelector(".wear"),0,0,OW,ph);
-    g.save();g.beginPath();const R=.026*bw*s;
-    if(g.roundRect)g.roundRect(0,y,OW,ph,i?[3,3,R,R]:[R,R,3,3]);else g.rect(0,y,OW,ph);g.clip();g.drawImage(c,0,y);g.restore();
-    y+=ph;await nap();
-  }
-  return dlCanvas(out,fname(m,"passport"));
-}
-
-// --- 2) KARTU STORY 1080x1920 (gaya kartu gelap) ---
-function rr(g,x,y,w,h,r){g.beginPath();g.moveTo(x+r,y);g.arcTo(x+w,y,x+w,y+h,r);g.arcTo(x+w,y+h,x,y+h,r);g.arcTo(x,y+h,x,y,r);g.arcTo(x,y,x+w,y,r);g.closePath();}
-function sp(g,t,x,y,ls,al){g.textAlign=al||"left";if("letterSpacing" in g)g.letterSpacing=ls+"px";g.fillText(t,x,y);if("letterSpacing" in g)g.letterSpacing="0px";}
-function fitTxt(g,t,w){while(t.length>1&&g.measureText(t).width>w)t=t.slice(0,-1);return t;}
-function wrapTxt(g,t,w,max){const W=t.split(/\s+/),L=[""];W.forEach(x=>{const k=L.length-1,c=L[k]?L[k]+" "+x:x;if(g.measureText(c).width<=w||!L[k])L[k]=c;else L.push(x);});
-  if(L.length>max){L.length=max;L[max-1]=fitTxt(g,L[max-1]+"…",w).replace(/…?$/,"…");}return L;}
-async function saveStory(m){
-  const W=1080,H=1920,c=document.createElement("canvas");c.width=W;c.height=H;const g=c.getContext("2d"),r=rng(m.id||m.username||m.name||"x");
-  await Promise.all([document.fonts.load('900 40px Archivo'),document.fonts.load('400 30px "Space Mono"'),document.fonts.load('700 30px "Space Mono"'),document.fonts.load('italic 400 24px Inter'),document.fonts.load('500 36px Inter')].map(p=>p.catch(()=>0)));
-  // latar: gradasi gelap + tulisan pudar + grain
-  const bg=g.createLinearGradient(0,0,0,H);bg.addColorStop(0,"#0f1011");bg.addColorStop(.45,"#232426");bg.addColorStop(1,"#4a4d50");g.fillStyle=bg;g.fillRect(0,0,W,H);
-  g.save();g.globalAlpha=.07;g.fillStyle="#fff";g.font="900 150px Archivo";g.textAlign="center";
-  for(let i=0;i<9;i++){g.save();g.translate(W/2+(r()-.5)*160,100+i*230);g.rotate((r()-.5)*.25);g.fillText(i%2?"VIRTUAL COLLECTIVE":"SNPDRNK",0,0);g.restore();}g.restore();
-  const grain=(a,n,sz)=>{g.save();g.globalAlpha=a;for(let i=0;i<n;i++){g.fillStyle=r()<.5?"#fff":"#000";g.fillRect(r()*W,r()*H,sz,sz);}g.restore();};grain(.05,26000,2);
-  // kartu
-  const X=40,Y=300,CW=1000,CH=1310;
-  g.save();g.shadowColor="rgba(0,0,0,.6)";g.shadowBlur=90;g.shadowOffsetY=40;rr(g,X,Y,CW,CH,56);const cg=g.createLinearGradient(0,Y,0,Y+CH);cg.addColorStop(0,"#434446");cg.addColorStop(.3,"#2c2d2f");cg.addColorStop(1,"#1e1f21");g.fillStyle=cg;g.fill();g.restore();
-  g.save();rr(g,X,Y,CW,CH,56);g.clip();g.globalAlpha=.05;g.fillStyle="#fff";g.font="900 120px Archivo";g.textAlign="center";
-  for(let i=0;i<6;i++){g.save();g.translate(X+CW/2,Y+120+i*230);g.rotate((r()-.5)*.3);g.fillText("SNPDRNK",0,0);g.restore();}g.restore();
-  g.save();rr(g,X+1,Y+1,CW-2,CH-2,55);g.strokeStyle="rgba(255,255,255,.08)";g.lineWidth=2;g.stroke();g.restore();
-  // header
-  g.fillStyle="#f1f2f3";g.font="900 42px Archivo";sp(g,"SNPDRNK VIRTUAL",85,372,-1);sp(g,"COLLECTIVE®",85,416,-1);
-  g.fillStyle="#9a9ea2";g.font="400 22px 'Space Mono'";sp(g,"CERTIFIED CREW",85,458,6);
-  g.fillStyle="#9a9ea2";g.font="italic 400 24px Inter";sp(g,"Member No.",996,350,0,"right");
-  g.fillStyle="#f1f2f3";g.font="700 34px 'Space Mono'";sp(g,memNo(m),996,390,0,"right");
-  // foto
-  const pic=okPic(m.pic)?await IMG(m.pic):null;g.save();rr(g,84,500,340,453,16);g.clip();g.fillStyle="#3a3c3f";g.fillRect(84,500,340,453);
-  if(pic)cover(g,pic,84,500,340,453,true);else{g.fillStyle="#8a8f94";g.font="700 120px Archivo";sp(g,"?",254,760,0,"center");}g.restore();
-  // data
-  const rows=[["Name",cap(m.name)],["Username ["+((m.game||"GAME").toUpperCase())+"]",m.username],["Game",m.game],["Nationality",m.country],["Interest",(Array.isArray(m.interests)?m.interests:[]).join(" / ")],["Date of issue",issue(m.createdAt)]];
-  rows.forEach(([l,v],i)=>{const y=520+i*98;g.fillStyle="#9a9ea2";g.font="italic 400 23px Inter";sp(g,l,501,y,0);g.fillStyle="#f1f2f3";g.font="400 31px 'Space Mono'";sp(g,fitTxt(g,String(v||"—").toUpperCase(),500),501,y+36,0);});
-  // stempel iblis
-  const st=await IMG(STAMP);if(st){const w=210,h=w*st.height/st.width;g.save();g.translate(400,950);g.rotate(-.12);g.globalAlpha=.92;g.drawImage(recolor(st,Math.round(w),Math.round(h),"rgb(190,32,32)",1),-w/2,-h/2);g.restore();}
-  // quote
-  const q=(m.quote||"").trim();if(q){g.fillStyle="#9a9ea2";g.font="italic 400 24px Inter";sp(g,"Quote",996,1130,0,"right");g.fillStyle="#f1f2f3";g.font="500 38px Inter";
-    wrapTxt(g,"“"+q+"”",780,3).forEach((l,i)=>sp(g,l,996,1172+i*48,0,"right"));}
-  // sosial
-  if(hasSoc(m)){const sc=m.social,ic=await IMG("data:image/svg+xml,"+encodeURIComponent(SVG[sc.platform].replace(/currentColor/g,"#f1f2f3").replace("<svg ",'<svg xmlns="http://www.w3.org/2000/svg" width="96" height="96" ')));
-    if(ic)g.drawImage(ic,86,1400,42,42);g.fillStyle="#f1f2f3";g.font="400 30px 'Space Mono'";sp(g,"@"+sc.user,145,1432,0);}
-  // MRZ
-  g.fillStyle="rgba(255,255,255,.07)";rr(g,60,1480,960,104,20);g.fill();g.fillStyle="#d3d6d8";g.font="400 33px 'Space Mono'";sp(g,mrz(m),85,1543,0);
-  return dlCanvas(c,fname(m,"card"));
-}
-
-// --- tombol ---
-let saving=false;
-async function doSave(kind,btn){
-  if(saving||!CUR)return;saving=true;const t=btn.textContent;btn.textContent="Saving…";btn.disabled=true;
-  try{const ok=kind==="passport"?await savePassport(CUR):await saveStory(CUR);if(!ok)btn.textContent="Try again";else btn.textContent="Saved ✓";}
-  catch(e){console.error(e);btn.textContent="Failed";}
-  setTimeout(()=>{btn.textContent=t;btn.disabled=false;saving=false;},1600);
-}
-$("#savePass").onclick=e=>doSave("passport",e.currentTarget);
-$("#saveCard").onclick=e=>doSave("card",e.currentTarget);
