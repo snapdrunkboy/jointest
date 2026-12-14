@@ -1,0 +1,299 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>MEMBER SNPDRNKVIRTUAL</title>
+<link rel="icon" href="favicon.ico" sizes="48x48">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="preconnect" href="https://cdn.jsdelivr.net">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;900&family=Space+Mono:wght@400;700&family=Inter:wght@400;500;600&family=Caveat:wght@700&family=Reenie+Beanie&family=Playfair+Display:wght@700;900&family=Noto+Color+Emoji&display=swap">
+<link rel="preload" href="assets/fonts/thesignature.woff" as="font" type="font/woff" crossorigin>
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<svg width="0" height="0" aria-hidden="true" focusable="false" style="position:absolute;width:0;height:0;overflow:hidden"><defs>
+<filter id="hwInk" x="-4%" y="-14%" width="108%" height="128%" color-interpolation-filters="sRGB">
+<feTurbulence type="fractalNoise" baseFrequency=".016 .05" numOctaves="2" seed="4" result="w"/>
+<feDisplacementMap in="SourceGraphic" in2="w" scale="5" xChannelSelector="R" yChannelSelector="G" result="d"/>
+<feTurbulence type="fractalNoise" baseFrequency=".45" numOctaves="3" seed="21" result="g"/>
+<feColorMatrix in="g" values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 -9 7.6" result="h"/>
+<feComposite in="d" in2="h" operator="in" result="e"/>
+<feTurbulence type="fractalNoise" baseFrequency=".03" numOctaves="2" seed="2" result="s"/>
+<feColorMatrix in="s" values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 -2.2 2.2" result="m"/>
+<feComposite in="e" in2="m" operator="in"/>
+</filter>
+<filter id="stampInk" color-interpolation-filters="sRGB"><feColorMatrix values="0 0 0 0 .69 0 0 0 0 .188 0 0 0 0 .165 0 0 0 .6 0" result="c"/><feTurbulence type="fractalNoise" baseFrequency=".035 .05" numOctaves="2" seed="6" result="n"/><feColorMatrix in="n" values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 -1.4 1.65" result="m"/><feComposite in="c" in2="m" operator="in"/></filter>
+</defs></svg>
+<div id="fade" aria-hidden="true"></div>
+<div class="bar"><div class="wrap"><nav><a class="logo" href="https://snpdrnkvirtual.online/">SNPDRNK<br>Virtual<br>Collective®</a><div class="links"><a href="https://snpdrnkvirtual.online/">Home</a><a href="https://about.snpdrnkvirtual.online/">About</a><a href="https://partners.snpdrnkvirtual.online/">Partners</a><a href="#join" class="on">Join us</a><button type="button" class="navbtn" id="navAuth">Sign in</button></div></nav></div></div>
+<div class="wrap">
+<header class="hero">
+<h1 class="rv"><span class="t1">Join<br>Us</span><span class="t2">Certified SNPDRNKVIRTUAL member</span></h1>
+</header>
+
+<div class="layout">
+
+<div id="join">
+<div class="glass done holder" id="holder"><div class="tag">YOUR MEMBER CARD</div><div class="av" id="hAv"></div><div class="hn" id="dn"></div><div class="ms" id="hMeta"></div><div class="hno" id="hNo"></div><p class="hnote" id="hQuote"></p><div class="acts"><button type="button" class="btn" id="viewCard">View card <i>↗</i></button><button type="button" class="ghost" id="getCard">Story card</button><button type="button" class="ghost" id="editMe">Edit my card</button></div></div>
+<button type="button" class="ghost tncbtn" id="tncBtn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M9 13h6M9 17h6"/></svg><span>Terms &amp; Conditions</span></button>
+<div class="rv glass cta" id="openJoin"><p class="note">Want to be part of the crew? Open the form, sign in with Google or email, and get your member card.</p><button type="button" class="btn" id="joinBtn">Join member here <i>↓</i></button></div>
+<form id="f" novalidate onsubmit="return false" class="stack" hidden>
+
+<section class="rv glass sect top"><h3>Basic info</h3><div class="g2">
+<div class="full" data-f="name"><label class="l" for="name">Name</label>
+<input type="text" id="name" maxlength="60" placeholder="Your name or nickname" autocomplete="off">
+<div class="err">Enter your name.</div></div>
+<div class="full" data-f="username"><label class="l" for="uname">Username <small>your in-game username</small></label>
+<input type="text" id="uname" maxlength="24" placeholder="e.g. kugo.snd" autocomplete="off">
+<div class="err">Enter your username.</div></div>
+<div class="full" data-f="country"><div class="l">Country</div>
+<div class="combo" id="combo">
+<button type="button" id="cbtn" aria-haspopup="listbox"><span class="fl">🌐</span><span id="cname">Select country</span><span class="caret">▾</span></button>
+<div class="pop"><input type="text" id="csearch" placeholder="Search country…" autocomplete="off"><div class="list" id="clist" role="listbox"></div></div></div>
+<div class="err">Select your country.</div></div>
+</div></section>
+
+<section class="rv glass sect"><h3>Games &amp; interests</h3><div class="g2">
+<div class="full" data-f="game"><div class="l">Game</div>
+<div class="chips" id="game"></div>
+<div class="other" id="gameO"><input type="text" id="gameT" maxlength="40" placeholder="Type your game"></div>
+<div class="err">Choose a game.</div></div>
+<div class="full" data-f="interest"><div class="l">Interest <small id="intHint">choose up to 2 (0/2)</small></div>
+<div class="chips" id="interest"></div>
+<div class="other" id="intO"><input type="text" id="intT" maxlength="40" placeholder="Type your interest"></div>
+<div class="err">Choose at least one interest.</div></div>
+</div></section>
+
+<section class="rv glass sect"><h3>Your profile</h3><div class="g2">
+<div class="full" data-f="pic"><div class="l">Profile pic</div>
+<label class="drop" id="drop"><div class="prev" id="prev">No image</div>
+<div><b>Upload your image</b><p class="note">Click or drag a file here. JPG / PNG / WEBP, max 5 MB.</p>
+<p class="note"><b>Recommended size:</b> 320 px wide × 440 px tall.</p>
+<p class="note"><b>UPLOAD YOUR AVATAR PICTURE, NOT REAL PIC OR TRASH PIC.</b></p>
+<p class="note"><b>Prefer no background</b> — transparent PNG / character cutout, like the photos on our homepage.</p></div>
+<input type="file" id="file" accept="image/png,image/jpeg,image/webp" hidden></label>
+<div class="err" id="picE">Upload your profile picture (max 5 MB).</div></div>
+<div class="full" data-f="quote"><label class="l" for="quote">Quote <span class="cnt" id="qc">0/200</span></label>
+<textarea id="quote" maxlength="200" placeholder="One line that describes you"></textarea>
+<div class="err">Write your quote.</div></div>
+<div class="full"><div class="l">IG / TikTok <small>optional</small></div>
+<div class="seg"><button type="button" aria-pressed="true" data-p="instagram">Instagram</button><button type="button" aria-pressed="false" data-p="tiktok">TikTok</button></div>
+<div class="hand"><span id="pfx">instagram.com/</span><input type="text" id="user" maxlength="30" placeholder="username" autocomplete="off"></div>
+<div class="link" id="lnk"></div></div>
+</div></section>
+
+<section class="rv glass sect"><h3>Your story</h3>
+<div data-f="why"><label class="l" for="why">Why join us? <span class="cnt" id="wc">0/200</span></label>
+<textarea id="why" maxlength="200" placeholder="Tell us why you want to join"></textarea>
+<div class="err">Tell us why you want to join.</div></div></section>
+
+<div class="rv glass cta"><p class="note">By submitting, you agree to have your profile shown on the community page.</p>
+<button type="button" class="ghost" id="cancelEdit" hidden>Cancel</button><button type="button" class="btn" id="submit">Submit <i>↗</i></button><p class="msg" id="subE" role="alert"></p></div>
+</form>
+</div>
+</div>
+<section class="crew" id="crew" hidden>
+<h2 class="rv">Snpdrnk Crew</h2>
+<p class="cs" id="crewState" aria-live="polite"></p>
+<div class="srch rv"><input type="text" id="crewQ" placeholder="Search members…" aria-label="Search members" autocomplete="off"></div>
+<div class="cg" id="crewGrid"></div>
+<p class="empty" id="crewEmpty" hidden>No members yet.</p>
+<p class="empty" id="crewNone" hidden>No members match your search.</p>
+</section>
+</div>
+<footer class="rv">SNPDRNK Virtual Collective® — Est. 2022</footer>
+
+<div class="ov" id="ov" hidden><div class="pass" id="dlg" role="dialog" aria-modal="true" aria-labelledby="mTitle" tabindex="-1">
+<button type="button" class="x" id="mx" aria-label="Close">✕</button>
+<div class="book">
+<div class="leaf vp" id="vp"><canvas class="bg" id="vc"></canvas><img class="stampimg stamptop" alt=""><div class="hq" id="hq"><p id="mQuote"></p></div><canvas class="wear" id="vw"></canvas></div>
+<div class="leaf dp" id="dp"><canvas class="bg" id="dc"></canvas>
+<div class="dh"><div class="brand" id="mTitle">SNPDRNK Virtual Collective<a href="https://snpdrnkvirtual.online/" target="_blank" rel="noopener noreferrer" aria-label="SNPDRNK Virtual Collective website">®</a></div></div>
+<div class="meta"><div><i>Code</i><b class="v">SND</b></div><div><i>Member No.</i><b class="v" id="mNo"></b></div></div>
+<div class="db"><div class="pc"><div class="pic" id="mAv"></div></div><div class="pf" id="mRows"></div></div>
+<div class="sigsp"></div><div class="sig" id="mSig"></div>
+<div class="mrz" id="mMrz" aria-label="Machine readable code"></div>
+<canvas class="wear" id="dw"></canvas></div></div>
+<div class="soc" id="mSoc"></div></div></div>
+<div class="ov" id="cov" hidden><div class="dlg glass cdlg" id="cdlg" role="dialog" aria-modal="true" aria-labelledby="cT" tabindex="-1">
+<button type="button" class="x" id="cx" aria-label="Close">✕</button>
+<img class="cimg" id="cimg" alt="Member card preview">
+<div class="cr"><h3 id="cT">Your member card</h3><p class="note">1080 × 1920 px, sized for an Instagram story.</p>
+<div class="soc"><button type="button" class="btn" id="cSave">Save image <i>↓</i></button><button type="button" class="ghost" id="cCrew">View crew</button><button type="button" class="ghost" id="cEdit" hidden>Edit my card</button></div>
+<p class="msg" id="cMsg" role="status"></p></div></div></div>
+<div class="ov" id="aov" hidden><div class="adlg glass" id="adlg" role="dialog" aria-modal="true" aria-labelledby="aT" tabindex="-1">
+<button type="button" class="x" id="ax" aria-label="Close">✕</button>
+<div class="tabs" role="group" aria-label="Account"><button type="button" id="tIn" data-t="in" aria-pressed="true">Sign in</button><button type="button" id="tUp" data-t="up" aria-pressed="false">Sign up</button></div>
+<div id="aBody"></div></div></div>
+<div class="ov" id="tov" hidden><div class="adlg tdlg glass" id="tdlg" role="dialog" aria-modal="true" aria-labelledby="tT" tabindex="-1">
+<button type="button" class="x" id="tx" aria-label="Close">✕</button>
+<h3 id="tT">Terms &amp; Conditions</h3>
+<div class="tbody" id="tBody" tabindex="0">
+<h4>SNPDRNKVIRTUAL</h4>
+<h4>TERMS &amp; CONDITIONS</h4>
+<h5>OFFICIAL COMMUNITY MEMBERSHIP AGREEMENT</h5>
+<p><b>Effective Year: 2027</b></p>
+<p>Welcome to SNPDRNKVIRTUAL.</p>
+<p>SNPDRNKVIRTUAL is a virtual creative community and digital ecosystem focused on individual development, digital creativity, content creation, virtual modelling, entertainment, and collaborative opportunities.</p>
+<p>By joining SNPDRNKVIRTUAL, every individual is considered to have read, understood, agreed to, and accepted all rules, regulations, and policies established by the community.</p>
+<hr>
+<h4>ARTICLE I — MEMBERSHIP &amp; REGISTRATION</h4>
+<ol>
+<li>Membership at SNPDRNKVIRTUAL is voluntary and open to individuals interested in virtual environments, digital creativity, modelling, content creation, and community activities.</li>
+<li>Every applicant must provide accurate personal and virtual account information as required for membership registration.</li>
+<li>Members must maintain a recognizable identity or username for community administration purposes.</li>
+<li>Members are prohibited from impersonating other individuals or using another person's identity during registration or community activities.</li>
+<li>Every member must respect the vision, mission, values, and reputation of SNPDRNKVIRTUAL.</li>
+<li>Membership status may be reviewed if a member no longer meets the community's standards and requirements.</li>
+</ol>
+<h4>ARTICLE II — CODE OF CONDUCT</h4>
+<p>Every member is expected to:</p>
+<ol>
+<li>Maintain professional, respectful, and appropriate behavior at all times.</li>
+<li>Respect individual differences, opinions, creativity, personalities, and backgrounds.</li>
+<li>Refrain from bullying, harassment, discrimination, intimidation, provocation, or any behavior that may harm another member.</li>
+<li>Avoid spreading false information, defamatory statements, internal conflicts, or private conversations without proper authorization.</li>
+<li>Protect the reputation and public image of SNPDRNKVIRTUAL.</li>
+<li>Maintain healthy and respectful communication across all official community platforms.</li>
+<li>Respect management decisions concerning the community's operations, policies, and organizational interests.</li>
+</ol>
+<p>Any disputes between members should be handled maturely through direct communication or management mediation.</p>
+<h4>ARTICLE III — ROLES &amp; RESPONSIBILITIES</h4>
+<p>Every member is expected to contribute according to their assigned position, abilities, and responsibilities.</p>
+<p><b>1. Management &amp; Administration</b></p>
+<ul>
+<li>Oversee community operations and administration.</li>
+<li>Establish policies, strategies, and development directions.</li>
+<li>Manage organizational structures and internal coordination.</li>
+<li>Evaluate community activities and member performance.</li>
+</ul>
+<p><b>2. Creative Team</b></p>
+<ul>
+<li>Develop creative concepts and visual identities.</li>
+<li>Produce promotional materials and digital publications.</li>
+<li>Maintain visual consistency and creative standards.</li>
+</ul>
+<p><b>3. Creator &amp; Content Division</b></p>
+<ul>
+<li>Develop and produce digital content.</li>
+<li>Participate in content production and publication.</li>
+<li>Support community campaigns and promotional activities.</li>
+</ul>
+<p><b>4. Modelling &amp; Talent Division</b></p>
+<ul>
+<li>Participate in virtual modelling, photoshoots, and creative productions.</li>
+<li>Follow assigned creative concepts and production guidelines.</li>
+<li>Maintain professionalism when representing the community.</li>
+</ul>
+<p><b>5. General Members</b></p>
+<ul>
+<li>Support community activities and development.</li>
+<li>Maintain positive interactions with other members.</li>
+<li>Participate in activities according to their availability and capabilities.</li>
+</ul>
+<p>Management reserves the right to appoint, modify, reassign, or revoke positions based on organizational needs and individual performance evaluations.</p>
+<h4>ARTICLE IV — PARTICIPATION &amp; COMMITMENT</h4>
+<ol>
+<li>Members are encouraged to actively participate in community activities according to their personal availability.</li>
+<li>Members holding specific responsibilities must communicate in advance if they are unable to fulfill their assigned duties.</li>
+<li>Members are encouraged to contribute to projects, events, campaigns, and activities agreed upon by the community.</li>
+<li>No member is required to remain available 24 hours a day.</li>
+<li>Extended inactivity without prior communication may result in a membership status review.</li>
+<li>Members are prohibited from accepting projects or making commitments on behalf of SNPDRNKVIRTUAL without proper authorization.</li>
+</ol>
+<h4>ARTICLE V — MEMBERSHIP BENEFITS</h4>
+<p>Every member may receive access to the following opportunities and benefits, subject to availability and community policies:</p>
+<ol>
+<li><b>Creative Development:</b> Opportunities to develop digital, creative, and artistic skills.</li>
+<li><b>Portfolio Exposure:</b> Opportunities to showcase personal work, content, and modelling portfolios through community platforms.</li>
+<li><b>Networking Opportunities:</b> Opportunities to connect and collaborate with other creators and talented individuals.</li>
+<li><b>Project Opportunities:</b> Opportunities to participate in projects, campaigns, photoshoots, and community events.</li>
+<li><b>Community Recognition:</b> Recognition for individual achievements, contributions, and participation.</li>
+<li><b>Skill Development:</b> Opportunities to learn, exchange knowledge, and gain experience within the community.</li>
+<li><b>Exclusive Activities:</b> Access to selected internal activities and programs, subject to management policies.</li>
+</ol>
+<p>All membership benefits represent opportunities and privileges, not guaranteed employment, income, popularity, or financial rewards.</p>
+<h4>ARTICLE VI — CONTENT, INTELLECTUAL PROPERTY &amp; CREDIT</h4>
+<ol>
+<li>Members retain ownership of their original creative works unless otherwise agreed upon in a separate arrangement.</li>
+<li>Proper credit must be given to creators, photographers, editors, designers, and other contributors involved in any production.</li>
+<li>The use of members' creative works for official community publications requires permission from the respective owners.</li>
+<li>Members are prohibited from claiming another individual's work as their own.</li>
+<li>The use of SNPDRNKVIRTUAL's official logo, branding, visual identity, and materials for commercial purposes or activities outside the community requires management approval.</li>
+<li>Collaborative projects must follow previously agreed ownership, licensing, and usage arrangements.</li>
+<li>Members are responsible for ensuring that submitted materials do not infringe upon third-party intellectual property rights.</li>
+</ol>
+<h4>ARTICLE VII — CONFIDENTIALITY &amp; PRIVACY</h4>
+<ol>
+<li>Members must maintain the confidentiality of internal community information.</li>
+<li>Private conversations, internal documents, management discussions, and unpublished materials must not be disclosed without authorization.</li>
+<li>Members are prohibited from sharing another member's personal information without consent.</li>
+<li>Internal event documentation may only be published in accordance with applicable permissions and community policies.</li>
+<li>Management is responsible for taking reasonable measures to protect member information and restrict access to authorized personnel when necessary.</li>
+</ol>
+<h4>ARTICLE VIII — PROHIBITED ACTIVITIES</h4>
+<p>The following activities are strictly prohibited:</p>
+<ol>
+<li>Misusing the SNPDRNKVIRTUAL name, identity, or reputation for personal activities that may harm the community.</li>
+<li>Engaging in fraud, manipulation, extortion, or other harmful conduct toward members.</li>
+<li>Distributing illegal, harmful, discriminatory, or platform-violating content.</li>
+<li>Leaking confidential internal information without authorization.</li>
+<li>Impersonating other individuals or misusing their identities.</li>
+<li>Abusing organizational positions or authority to intimidate, threaten, or exploit other members.</li>
+<li>Making official statements, promises, or commitments on behalf of SNPDRNKVIRTUAL without authorization.</li>
+<li>Using community resources or facilities for activities that contradict the community's vision, mission, and regulations.</li>
+</ol>
+<h4>ARTICLE IX — DISCIPLINARY ACTION</h4>
+<p>Violations of community policies may result in disciplinary action depending on the severity and circumstances of the violation.</p>
+<p><b>LEVEL 1 — VERBAL WARNING</b></p>
+<p>A direct verbal or written warning for minor or first-time violations.</p>
+<p><b>LEVEL 2 — FORMAL WARNING</b></p>
+<p>An official warning issued when violations are repeated or when a member fails to demonstrate appropriate behavioral improvements.</p>
+<p><b>LEVEL 3 — TEMPORARY RESTRICTION</b></p>
+<p>Temporary restrictions on community access, activities, positions, or membership privileges.</p>
+<p><b>LEVEL 4 — MEMBERSHIP TERMINATION</b></p>
+<p>Termination of membership in cases involving serious violations, harmful conduct, or repeated non-compliance with community regulations.</p>
+<p>Management reserves the right to determine the appropriate disciplinary action based on available evidence, circumstances, impact, and severity.</p>
+<p>Serious violations may result in immediate disciplinary action without requiring all previous warning stages.</p>
+<p>Members have the right to provide clarification or request a review of disciplinary decisions through official community communication channels.</p>
+<h4>ARTICLE X — RESIGNATION &amp; TERMINATION</h4>
+<ol>
+<li>Members may voluntarily resign from SNPDRNKVIRTUAL at any time by notifying management.</li>
+<li>Members who choose to resign are expected to complete ongoing responsibilities or provide an appropriate handover when necessary.</li>
+<li>Departing members must return any community assets, administrative access, or facilities under their control.</li>
+<li>Former members may no longer represent themselves as official representatives of SNPDRNKVIRTUAL or exercise authority on behalf of the community.</li>
+<li>Management reserves the right to terminate membership in cases of serious violations or continued failure to comply with community regulations.</li>
+</ol>
+<h4>ARTICLE XI — MANAGEMENT AUTHORITY</h4>
+<ol>
+<li>Management has the authority to organize, develop, supervise, and evaluate community operations.</li>
+<li>Management may restructure organizational positions and responsibilities according to operational requirements.</li>
+<li>Management reserves the right to revise community regulations, programs, benefits, and membership systems.</li>
+<li>Any significant changes to community policies must be communicated through official community channels.</li>
+<li>Management is expected to exercise its authority responsibly, fairly, transparently, and without abusing its position.</li>
+</ol>
+<h4>ARTICLE XII — FINAL AGREEMENT</h4>
+<p>By registering and becoming a member of SNPDRNKVIRTUAL, I hereby acknowledge and agree that:</p>
+<ol>
+<li>I have read and understood all Terms &amp; Conditions outlined in this document.</li>
+<li>I agree to comply with all community rules, regulations, and policies.</li>
+<li>I will respect and protect the reputation and identity of SNPDRNKVIRTUAL.</li>
+<li>I understand my rights, responsibilities, and obligations as a community member.</li>
+<li>I acknowledge that violations of these regulations may result in disciplinary action.</li>
+<li>I understand that being part of SNPDRNKVIRTUAL means contributing to a collaborative environment built upon creativity, respect, responsibility, and collective growth.</li>
+</ol>
+<hr>
+<p><b>SNPDRNKVIRTUAL</b></p>
+<p><em>Build Your Identity. Create Your Influence. Grow Together.</em></p>
+<p><b>OFFICIAL COMMUNITY POLICY — 2027</b></p>
+<p>This document applies to all SNPDRNKVIRTUAL members and may be revised or updated according to the community's development and operational requirements.</p>
+</div>
+<div id="tAsk">
+<label class="agree"><input type="checkbox" id="tChk"><span>I have read and agree to the Terms &amp; Conditions.</span></label>
+<div class="acts"><button type="button" class="btn" id="tOk" disabled>Agree &amp; continue <i>→</i></button></div>
+</div>
+</div></div>
+<script type="module" src="js/main.js"></script>
+</body>
+</html>
