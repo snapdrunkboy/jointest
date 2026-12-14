@@ -315,3 +315,7 @@ url("../assets/img/grain-foto.svg");background-size:100% 100%,100% 100%,100% 100
 .tncbtn{display:none;align-items:center;gap:10px;margin:14px auto 0}
 .tncbtn svg{width:20px;height:20px}
 .sent .tncbtn{display:flex}
+/* home icon in nav */
+.links a.homeico{display:inline-flex;align-items:center;justify-content:center;padding:8px 12px;line-height:0}
+.links a.homeico svg{width:18px;height:18px}
+@media (max-width:640px){.links a.homeico{padding:8px 10px}}
