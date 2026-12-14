@@ -315,11 +315,3 @@ url("../assets/img/grain-foto.svg");background-size:100% 100%,100% 100%,100% 100
 .tncbtn{display:none;align-items:center;gap:10px;margin:14px auto 0}
 .tncbtn svg{width:20px;height:20px}
 .sent .tncbtn{display:flex}
-
-/* ===== Previous / Next di passport card ===== */
-.pnav{display:flex;align-items:center;justify-content:space-between;gap:10px;padding-top:12px}
-.pnav[hidden]{display:none}
-.pnav span{font:700 12px "Space Mono",monospace;letter-spacing:.1em;color:#f1f2f3}
-.pass .pnav .ghost{background:rgba(20,22,25,.9)}
-
-.savebar{display:flex;gap:10px;padding-top:12px}.savebar .btn{flex:1;justify-content:center;font-size:13px;padding:12px 10px;white-space:nowrap}.savebar .btn:disabled{opacity:.6;cursor:default}
