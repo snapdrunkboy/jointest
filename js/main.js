@@ -551,3 +551,117 @@ addEventListener("click",e=>{const a=e.target.closest("a[href]");
   if(!a||a.target||a.hasAttribute("download")||a.getAttribute("href")[0]==="#"||e.defaultPrevented||e.button!==0||e.metaKey||e.ctrlKey||e.shiftKey||e.altKey||matchMedia("(prefers-reduced-motion:reduce)").matches)return;
   e.preventDefault();document.documentElement.classList.add("leaving");clearTimeout(leaveT);leaveT=setTimeout(()=>location.href=a.href,700);});
 addEventListener("pageshow",e=>{if(e.persisted)document.documentElement.classList.remove("leaving");});
+
+
+// ===== SAVE CARD: 2 jenis (passport & kartu story) -> PNG =====
+const IMG=src=>new Promise(r=>{const i=new Image();i.onload=()=>r(i);i.onerror=()=>r(null);i.src=src;});
+const nap=()=>new Promise(r=>setTimeout(r,0));
+function dlCanvas(c,name){return new Promise(res=>c.toBlob(b=>{if(!b){res(false);return;}const u=URL.createObjectURL(b),a=document.createElement("a");a.href=u;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),4000);res(true);},"image/png"));}
+const fname=(m,k)=>"snpdrnk-"+k+"-"+(mz(m.username||m.name||"member").toLowerCase().replace(/</g,"-")||"member")+".png";
+function fx(g,v){try{g.filter=v;}catch(_){}}
+function recolor(im,w,h,col,al){const c=document.createElement("canvas");c.width=w;c.height=h;const g=c.getContext("2d");g.drawImage(im,0,0,w,h);g.globalCompositeOperation="source-in";g.fillStyle=col;g.fillRect(0,0,w,h);g.globalAlpha=al;return c;}
+function cover(g,im,x,y,w,h,top){const k=Math.max(w/im.width,h/im.height),dw=im.width*k,dh=im.height*k;g.drawImage(im,x+(w-dw)/2,top?y:y+(h-dh)/2,dw,dh);}
+
+// --- gambar teks DOM apa adanya (per huruf, posisi persis seperti di layar) ---
+function domText(g,el,box,s,mul){
+  const cs=getComputedStyle(el),tf=cs.transform,old=el.style.transform;
+  let M=null,ox=0,oy=0;
+  if(tf&&tf!=="none"){M=new DOMMatrix(tf);el.style.transform="none";}
+  const er=el.getBoundingClientRect(),tw=document.createTreeWalker(el,NodeFilter.SHOW_TEXT),rg=document.createRange();
+  if(M){const o=cs.transformOrigin.split(" ").map(parseFloat);ox=er.left-box.left+(o[0]||0);oy=er.top-box.top+(o[1]||0);}
+  const up=cs.textTransform==="uppercase",px=parseFloat(cs.fontSize);
+  g.save();g.scale(s,s);
+  if(M){g.translate(ox,oy);g.transform(M.a,M.b,M.c,M.d,M.e,M.f);g.translate(-ox,-oy);}
+  g.font=cs.fontStyle+" "+cs.fontWeight+" "+px+"px "+cs.fontFamily;g.fillStyle=cs.color;g.textBaseline="alphabetic";
+  g.globalAlpha=parseFloat(cs.opacity)*(mul?mul:1);
+  const asc=g.measureText("Mg").fontBoundingBoxAscent||px*.9;
+  let n;while((n=tw.nextNode())){const t=n.nodeValue;for(let i=0;i<t.length;i++){if(/\s/.test(t[i]))continue;rg.setStart(n,i);rg.setEnd(n,i+1);const r=rg.getBoundingClientRect();
+    if(!r.width||r.bottom>er.bottom+2||r.right>er.right+4)continue;   // teks terpotong (line-clamp)
+    g.fillText(up?t[i].toUpperCase():t[i],r.left-box.left,r.top-box.top+asc);}}
+  g.restore();if(M)el.style.transform=old;
+}
+
+// --- 1) PASSPORT: dua halaman (visa + data) ditumpuk, pakai canvas kertas yang sudah ada ---
+async function savePassport(m){
+  const bk=$(".book");if(!bk)return false;if(painted!==[m.id,m.createdAt,m.username,m.name,m.game].join("|"))return false;
+  const bw=bk.getBoundingClientRect().width,OW=1400,s=OW/bw,pages=[$("#vp"),$("#dp")];
+  const H=Math.round(pages.reduce((a,p)=>a+p.getBoundingClientRect().height,0)*s),out=document.createElement("canvas");out.width=OW;out.height=H;
+  const g=out.getContext("2d");let y=0;
+  const stamp=await IMG(STAMP);
+  for(const [i,pg] of pages.entries()){
+    const pr=pg.getBoundingClientRect(),ph=Math.round(pr.height*s),c=document.createElement("canvas");c.width=OW;c.height=ph;const p=c.getContext("2d");
+    p.fillStyle="#dde3e4";p.fillRect(0,0,OW,ph);
+    p.drawImage(pg.querySelector(".bg"),0,0,OW,ph);
+    const sel=i?".dh .brand,.meta i,.meta b,.pf i,.pf b,.sig,.mrz":".hq p";
+    pg.querySelectorAll(sel).forEach(el=>{p.globalCompositeOperation="multiply";fx(p,i&&!el.matches(".sig")?"blur("+(.4*s*.5)+"px)":"none");domText(p,el,pr,s,i&&!el.matches(".sig,.brand")?.9:1);});
+    fx(p,"none");p.globalCompositeOperation="source-over";
+    if(i){ // foto
+      const pc=pg.querySelector(".pic"),im=pc.querySelector("img:not(.glow)"),r=pc.getBoundingClientRect(),x=(r.left-pr.left)*s,yy=(r.top-pr.top)*s,w=r.width*s,h=r.height*s,rad=.006*bw*s;
+      p.save();p.fillStyle="#c9d0d4";p.fillRect(x,yy,w,h);if(im){p.beginPath();p.roundRect?p.roundRect(x,yy,w,h,rad):p.rect(x,yy,w,h);p.clip();fx(p,"saturate(.42) contrast(.96) brightness(1.06) sepia(.08)");cover(p,im,x,yy,w,h,true);fx(p,"none");}p.restore();
+      p.strokeStyle="rgba(225,232,236,.8)";p.lineWidth=.005*bw*s;p.strokeRect(x-.0025*bw*s,yy-.0025*bw*s,w+.005*bw*s,h+.005*bw*s);
+    }else if(stamp){ // stempel iblis merah di halaman visa
+      const st=pg.querySelector(".stampimg"),r=st.getBoundingClientRect(),w=.112*bw*s,h=w*stamp.height/stamp.width,cx=(r.left+r.width/2-pr.left)*s,cy=(r.top+r.height/2-pr.top)*s;
+      p.save();p.translate(cx,cy);p.rotate(9*Math.PI/180);p.globalCompositeOperation="multiply";p.globalAlpha=.6;p.drawImage(recolor(stamp,Math.round(w),Math.round(h),"rgb(176,48,42)",1),-w/2,-h/2);p.restore();
+    }
+    p.drawImage(pg.querySelector(".wear"),0,0,OW,ph);
+    g.save();g.beginPath();const R=.026*bw*s;
+    if(g.roundRect)g.roundRect(0,y,OW,ph,i?[3,3,R,R]:[R,R,3,3]);else g.rect(0,y,OW,ph);g.clip();g.drawImage(c,0,y);g.restore();
+    y+=ph;await nap();
+  }
+  return dlCanvas(out,fname(m,"passport"));
+}
+
+// --- 2) KARTU STORY 1080x1920 (gaya kartu gelap) ---
+function rr(g,x,y,w,h,r){g.beginPath();g.moveTo(x+r,y);g.arcTo(x+w,y,x+w,y+h,r);g.arcTo(x+w,y+h,x,y+h,r);g.arcTo(x,y+h,x,y,r);g.arcTo(x,y,x+w,y,r);g.closePath();}
+function sp(g,t,x,y,ls,al){g.textAlign=al||"left";if("letterSpacing" in g)g.letterSpacing=ls+"px";g.fillText(t,x,y);if("letterSpacing" in g)g.letterSpacing="0px";}
+function fitTxt(g,t,w){while(t.length>1&&g.measureText(t).width>w)t=t.slice(0,-1);return t;}
+function wrapTxt(g,t,w,max){const W=t.split(/\s+/),L=[""];W.forEach(x=>{const k=L.length-1,c=L[k]?L[k]+" "+x:x;if(g.measureText(c).width<=w||!L[k])L[k]=c;else L.push(x);});
+  if(L.length>max){L.length=max;L[max-1]=fitTxt(g,L[max-1]+"…",w).replace(/…?$/,"…");}return L;}
+async function saveStory(m){
+  const W=1080,H=1920,c=document.createElement("canvas");c.width=W;c.height=H;const g=c.getContext("2d"),r=rng(m.id||m.username||m.name||"x");
+  await Promise.all([document.fonts.load('900 40px Archivo'),document.fonts.load('400 30px "Space Mono"'),document.fonts.load('700 30px "Space Mono"'),document.fonts.load('italic 400 24px Inter'),document.fonts.load('500 36px Inter')].map(p=>p.catch(()=>0)));
+  // latar: gradasi gelap + tulisan pudar + grain
+  const bg=g.createLinearGradient(0,0,0,H);bg.addColorStop(0,"#0f1011");bg.addColorStop(.45,"#232426");bg.addColorStop(1,"#4a4d50");g.fillStyle=bg;g.fillRect(0,0,W,H);
+  g.save();g.globalAlpha=.07;g.fillStyle="#fff";g.font="900 150px Archivo";g.textAlign="center";
+  for(let i=0;i<9;i++){g.save();g.translate(W/2+(r()-.5)*160,100+i*230);g.rotate((r()-.5)*.25);g.fillText(i%2?"VIRTUAL COLLECTIVE":"SNPDRNK",0,0);g.restore();}g.restore();
+  const grain=(a,n,sz)=>{g.save();g.globalAlpha=a;for(let i=0;i<n;i++){g.fillStyle=r()<.5?"#fff":"#000";g.fillRect(r()*W,r()*H,sz,sz);}g.restore();};grain(.05,26000,2);
+  // kartu
+  const X=40,Y=300,CW=1000,CH=1310;
+  g.save();g.shadowColor="rgba(0,0,0,.6)";g.shadowBlur=90;g.shadowOffsetY=40;rr(g,X,Y,CW,CH,56);const cg=g.createLinearGradient(0,Y,0,Y+CH);cg.addColorStop(0,"#434446");cg.addColorStop(.3,"#2c2d2f");cg.addColorStop(1,"#1e1f21");g.fillStyle=cg;g.fill();g.restore();
+  g.save();rr(g,X,Y,CW,CH,56);g.clip();g.globalAlpha=.05;g.fillStyle="#fff";g.font="900 120px Archivo";g.textAlign="center";
+  for(let i=0;i<6;i++){g.save();g.translate(X+CW/2,Y+120+i*230);g.rotate((r()-.5)*.3);g.fillText("SNPDRNK",0,0);g.restore();}g.restore();
+  g.save();rr(g,X+1,Y+1,CW-2,CH-2,55);g.strokeStyle="rgba(255,255,255,.08)";g.lineWidth=2;g.stroke();g.restore();
+  // header
+  g.fillStyle="#f1f2f3";g.font="900 42px Archivo";sp(g,"SNPDRNK VIRTUAL",85,372,-1);sp(g,"COLLECTIVE®",85,416,-1);
+  g.fillStyle="#9a9ea2";g.font="400 22px 'Space Mono'";sp(g,"CERTIFIED CREW",85,458,6);
+  g.fillStyle="#9a9ea2";g.font="italic 400 24px Inter";sp(g,"Member No.",996,350,0,"right");
+  g.fillStyle="#f1f2f3";g.font="700 34px 'Space Mono'";sp(g,memNo(m),996,390,0,"right");
+  // foto
+  const pic=okPic(m.pic)?await IMG(m.pic):null;g.save();rr(g,84,500,340,453,16);g.clip();g.fillStyle="#3a3c3f";g.fillRect(84,500,340,453);
+  if(pic)cover(g,pic,84,500,340,453,true);else{g.fillStyle="#8a8f94";g.font="700 120px Archivo";sp(g,"?",254,760,0,"center");}g.restore();
+  // data
+  const rows=[["Name",cap(m.name)],["Username ["+((m.game||"GAME").toUpperCase())+"]",m.username],["Game",m.game],["Nationality",m.country],["Interest",(Array.isArray(m.interests)?m.interests:[]).join(" / ")],["Date of issue",issue(m.createdAt)]];
+  rows.forEach(([l,v],i)=>{const y=520+i*98;g.fillStyle="#9a9ea2";g.font="italic 400 23px Inter";sp(g,l,501,y,0);g.fillStyle="#f1f2f3";g.font="400 31px 'Space Mono'";sp(g,fitTxt(g,String(v||"—").toUpperCase(),500),501,y+36,0);});
+  // stempel iblis
+  const st=await IMG(STAMP);if(st){const w=210,h=w*st.height/st.width;g.save();g.translate(400,950);g.rotate(-.12);g.globalAlpha=.92;g.drawImage(recolor(st,Math.round(w),Math.round(h),"rgb(190,32,32)",1),-w/2,-h/2);g.restore();}
+  // quote
+  const q=(m.quote||"").trim();if(q){g.fillStyle="#9a9ea2";g.font="italic 400 24px Inter";sp(g,"Quote",996,1130,0,"right");g.fillStyle="#f1f2f3";g.font="500 38px Inter";
+    wrapTxt(g,"“"+q+"”",780,3).forEach((l,i)=>sp(g,l,996,1172+i*48,0,"right"));}
+  // sosial
+  if(hasSoc(m)){const sc=m.social,ic=await IMG("data:image/svg+xml,"+encodeURIComponent(SVG[sc.platform].replace(/currentColor/g,"#f1f2f3").replace("<svg ",'<svg xmlns="http://www.w3.org/2000/svg" width="96" height="96" ')));
+    if(ic)g.drawImage(ic,86,1400,42,42);g.fillStyle="#f1f2f3";g.font="400 30px 'Space Mono'";sp(g,"@"+sc.user,145,1432,0);}
+  // MRZ
+  g.fillStyle="rgba(255,255,255,.07)";rr(g,60,1480,960,104,20);g.fill();g.fillStyle="#d3d6d8";g.font="400 33px 'Space Mono'";sp(g,mrz(m),85,1543,0);
+  return dlCanvas(c,fname(m,"card"));
+}
+
+// --- tombol ---
+let saving=false;
+async function doSave(kind,btn){
+  if(saving||!CUR)return;saving=true;const t=btn.textContent;btn.textContent="Saving…";btn.disabled=true;
+  try{const ok=kind==="passport"?await savePassport(CUR):await saveStory(CUR);if(!ok)btn.textContent="Try again";else btn.textContent="Saved ✓";}
+  catch(e){console.error(e);btn.textContent="Failed";}
+  setTimeout(()=>{btn.textContent=t;btn.disabled=false;saving=false;},1600);
+}
+$("#savePass").onclick=e=>doSave("passport",e.currentTarget);
+$("#saveCard").onclick=e=>doSave("card",e.currentTarget);
